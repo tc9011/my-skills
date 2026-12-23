@@ -140,7 +140,7 @@ function getDefaultRects(
     case "split-landscape": {
       // Contained devices sit beside the caption instead of sliding under it.
       // The caption is beside it, not above, so it can be taller than elsewhere.
-      const splitW = contain ? Math.min(cW * 0.5, cH * 0.84 * frameAspect) : deviceW;
+      const splitW = Math.min(cW * 0.5, cH * 0.84 * frameAspect);
       const splitH = splitW / frameAspect;
       return {
         caption: {
@@ -151,7 +151,7 @@ function getDefaultRects(
           align: "left",
         },
         device: {
-          x: contain ? cW - splitW - cW * 0.05 : cW - deviceW + cW * 0.03,
+          x: cW * 0.95 - splitW,
           y: (cH - splitH) / 2,
           width: splitW,
           height: splitH,
@@ -308,7 +308,8 @@ export function getSlideGeometry(slide: Slide, device: Device, orientation: Orie
   );
   if (slide.callout && defaults.device) defaults.callout = defaultCalloutRect(defaults.device, cW, cH);
   // Duo landscape copy runs across the top as one line, so it can be a size smaller.
-  const typeUnit = duo && cW > cH ? cH * 0.86 : undefined;
+  const typeUnit = duo && cW > cH ? cH * 0.86
+    : slide.layout === "split-landscape" && cW < cH ? cW * 0.72 : undefined;
   return { cW, cH, frameAspect, defaults, typeUnit };
 }
 
@@ -382,7 +383,7 @@ export function getElementTransform(
     width: rect.width,
     height: rect.height,
     rotation: saved?.rotation ?? 0,
-    zIndex: saved?.zIndex ?? defaultElementZ(id as BuiltInElementId),
+    zIndex: elementZ(slide, id),
   };
 }
 
@@ -404,5 +405,6 @@ export function elementZ(slide: Slide, id: ElementId): number {
     const index = (slide.imageElements || []).findIndex((element) => element.id === imageElementKey(id));
     return slide.imageElements?.[index]?.transform.zIndex ?? 5 + Math.max(0, index);
   }
-  return slide.transforms?.[id as BuiltInElementId]?.zIndex ?? defaultElementZ(id as BuiltInElementId);
+  const key = id as BuiltInElementId;
+  return slide.transforms?.[key]?.zIndex ?? slide.layoutZ?.[key] ?? defaultElementZ(key);
 }

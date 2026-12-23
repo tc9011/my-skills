@@ -7,6 +7,7 @@ export type Device =
   | "duo-outer-landscape"
   | "duo-inner"
   | "duo-inner-landscape"
+  | "visionos"
   | "tvos"
   | "watchos"
   | "carplay"
@@ -113,6 +114,8 @@ export type Slide = {
   backgroundColor?: string;   // per-slide hex color override
   // Per-element overrides; when present, replaces layout default placement.
   transforms?: Partial<Record<BuiltInElementId, ElementTransform>>;
+  /** Stacking for built-ins that still follow the layout's position and size. */
+  layoutZ?: Partial<Record<BuiltInElementId, number>>;
   textElements?: TextElement[];
   imageElements?: ImageElement[];
   callout?: Callout;
